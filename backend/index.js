@@ -8,6 +8,7 @@ import connectDB from './src/config/db.js';
 
 //import routes 
 import authRoutes from './src/routes/authRoutes.js';
+import authRoutes from './src/routes/pdfRoutes.js';
 
 // setting server
 const app = express();
@@ -25,6 +26,7 @@ app.get('/', (req, res) => res.send("API is working."));
 
 // routes 
 app.use('/api/auth', authRoutes);
+app.use('/api/pdfs', pdfRoutes);
 
 // listen to port 
 app.listen(PORT, () => {
