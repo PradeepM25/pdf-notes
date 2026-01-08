@@ -23,4 +23,11 @@ const PORT = process.env.PORT || 4000;
 
 app.get('/', (req, res) => res.send("API is working."));
 
+// routes 
 app.use('/api/auth', authRoutes);
+
+// listen to port 
+app.listen(PORT, () => {
+    connectDB();
+    console.log(`Server is running on port ${PORT}`);
+});
