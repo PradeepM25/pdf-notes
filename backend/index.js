@@ -3,6 +3,9 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 
+// configs
+import connectDB from './src/config/db.js';
+
 //import routes 
 import authRoutes from './src/routes/authRoutes.js';
 
