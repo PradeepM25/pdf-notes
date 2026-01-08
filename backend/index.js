@@ -1,0 +1,23 @@
+// imports 
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+
+//import routes 
+import authRoutes from './src/routes/authRoutes.js';
+
+// setting server
+const app = express();
+dotenv.config();
+app.use(cors({
+    origin: [],
+    credentials: true,
+}));
+app.use(express.json()); 
+app.use(express.urlencoded({ extended: true }))
+
+const PORT = process.env.PORT || 4000;
+
+app.get('/', (req, res) => res.send("API is working."));
+
+app.use('/api/auth', authRoutes);
