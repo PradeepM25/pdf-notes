@@ -9,12 +9,13 @@ import connectDB from './src/config/db.js';
 //import routes 
 import authRoutes from './src/routes/authRoutes.js';
 import authRoutes from './src/routes/pdfRoutes.js';
+import highlightRoutes from './src/routes/highlightRoutes.js';
 
 // setting server
 const app = express();
 dotenv.config();
 app.use(cors({
-    origin: [],
+    origin: [process.env.LOCALHOST_FRONTEND_URL, process.env.PRODUCTION_FRONTEND_URL],
     credentials: true,
 }));
 app.use(express.json()); 
@@ -27,6 +28,7 @@ app.get('/', (req, res) => res.send("API is working."));
 // routes 
 app.use('/api/auth', authRoutes);
 app.use('/api/pdfs', pdfRoutes);
+app.use('/api/highlights', highlightRoutes);
 
 // listen to port 
 app.listen(PORT, () => {
