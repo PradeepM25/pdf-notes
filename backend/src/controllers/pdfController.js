@@ -55,3 +55,61 @@ const uploadPDF = async (req, res) => {
         res.status(500).json({ message: 'Server error during upload.' });
     }
 }
+
+// @desc    Get all PDFs for the authenticated user
+// @route   GET /api/pdfs
+// @access  Private
+const getPDFs = async (req, res) => {
+    try {
+        const pdfs = await PDF.find({ user: req.user._id });
+        res.status(200).json(pdfs);
+    } catch (error) {
+        res.status(500).json({  message: 'Server error retrieving PDFs.' });
+    }
+};
+
+// @desc    Get a single PDF by its UUID
+// @route   GET /api/pdfs/:uuid
+// @access  Private
+const getPDFByUuid = async (req, res) => {
+    try {
+        const decodedUuid = decodeURIComponent(req.params.uuid);
+        const pdf = await PDF.findOne({ uuid: decodedUuid, user: req.user._id });
+
+        if(!pdf) 
+            return res.status(404).json({ message: 'PDF not found' });
+        
+        const pdfUrl = cloudinary.url(pdf.uuid, {
+            resource_type: 'raw',
+            version: pdf.version,
+        });
+
+        res.status(200).json({
+            _id: pdf._id,
+            fileName: pdf.fileName,
+            uuid: pdf.uuid,
+            url: pdfUrl
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error' })
+    }
+};
+
+// @desc    Rename a PDF
+// @route   PUT /api/pdfs/:uuid
+// @access  Private
+const renamePDF = async (req, res) => {
+    const { newName } = req.body;
+    try {
+        const decodedUuid = decodeURIComponent(req.params.uuid);
+        const pdf = await PDF.findOne({ uuid: decodedUuid, user: req.user._id });
+        if (!pdf) {
+            return res.status(404).json({ message: 'PDF not found' });
+        }
+        pdf.fileName = newName;
+        await pdf.save();
+        res.status(200).json({ message: 'PDF renamed successfully' });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error' });
+    }
+}
