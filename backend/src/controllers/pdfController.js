@@ -112,4 +112,66 @@ const renamePDF = async (req, res) => {
     } catch (error) {
         res.status(500).json({ message: 'Server error' });
     }
+};
+
+// @desc    Search for PDFs by name
+// @route   GET /api/pdfs/search
+// @access  Private
+const searchPDFs = async (req, res) => {
+    const { q } = req.query;
+    try {
+        const regexp = new RegExp(q, 'i');
+        const pdfs = await PDF.find({ user: req.user._id, fileName: regexp });
+        res.status(200).json(pdfs);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error' })
+    }
+};
+
+// @desc    Delete a PDF
+// @route   DELETE /api/pdfs/:uuid
+// @access  Private
+const deletePDF = async (req, res) => {
+try {
+  const pdf = await PDF.findOne({ uuid: req.params.uuid, user: req.user._id });
+  if (!pdf) {
+    return res.status(404).json({ message: 'PDF not found' });
+  }
+  // Delete the file from Cloudinary
+  await cloudinary.uploader.destroy(pdf.uuid, { resource_type: 'raw' });
+  // Delete the PDF document from MongoDB
+  await pdf.deleteOne();
+  res.status(200).json({ message: 'PDF deleted successfully' });
+} catch (error) {
+  console.error(error);
+  res.status(500).json({ message: 'Server error' });
 }
+};
+
+// @desc    Get raw asset details directly from Cloudinary for testing
+// @route   GET /api/pdfs/test-cloudinary/:uuid
+// @access  Private
+const testCloudinary = async (req, res) => {
+  try {
+    const publicId = decodeURIComponent(req.params.uuid);
+
+    console.log(`Testing Cloudinary with public_id: ${publicId}`);
+
+    // This function asks Cloudinary for all data on a specific asset
+    const result = await cloudinary.api.resource(publicId, {
+      resource_type: 'raw',
+    });
+
+    res.status(200).json(result);
+  } catch (error) {
+    console.error(error);
+    // Pass the specific error from Cloudinary back to the user
+    res.status(error.http_code || 500).json({ 
+        message: 'Error fetching resource from Cloudinary.',
+        error: error.message 
+    });
+  }
+};
+
+// Make sure to add the new function to your export list
+export { upload, uploadPDF, getPDFs, getPDFByUuid, renamePDF, searchPDFs, deletePDF, testCloudinary };
